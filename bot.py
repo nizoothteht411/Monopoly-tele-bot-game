@@ -11,23 +11,19 @@ logging.basicConfig(level=logging.INFO)
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = [[
         InlineKeyboardButton(
-            "🎲 ဂိမ်းစတင်ရန် / Start Game",
+            "🎲 မြန်မာ မိုနိုပိုလီ စတင်ရန်",
             web_app=WebAppInfo(url=WEBAPP_URL)
         )
     ]]
     await update.message.reply_text(
-        "မြန်မာမိုနိုပိုလီဂိမ်းမှ ကြိုဆိုပါသည်!\n"
+        "🇲🇲 မြန်မာ မိုနိုပိုလီဂိမ်းမှ ကြိုဆိုပါသည်!\n"
         "Welcome to Myanmar Monopoly!\n\n"
-        "အောက်ပါခလုတ်ကို နှိပ်၍ ဂိမ်းစတင်ပါ။\n"
-        "Tap the button below to start.",
+        "အောက်ပါခလုတ်ကို နှိပ်၍ ဂိမ်းစတင်ပါ။",
         reply_markup=InlineKeyboardMarkup(keyboard)
     )
 
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(
-        "/start ကိုပို့၍ ဂိမ်းဖွင့်ပါ။\n"
-        "Send /start to open the game."
-    )
+    await update.message.reply_text("/start ကိုပို့၍ ဂိမ်းဖွင့်ပါ။")
 
 def main():
     app = Application.builder().token(BOT_TOKEN).build()
