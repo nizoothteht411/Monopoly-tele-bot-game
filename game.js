@@ -21,8 +21,8 @@ const I18N = {
     notEnough: "Not enough money",
     jailMsg: (n) => `Player ${n} is in jail (skip 1 turn)`,
     pname: (i) => `Player ${i + 1}`,
-    centerTitle: "MYANMAR MONOPOLY",
-    centerSub: "မြန်မာ မိုနိုပိုလီ",
+    centerTitle: "မြန်မာ မိုနိုပိုလီ",
+    centerSub: "Myanmar Monopoly",
   },
   my: {
     title: "🇲🇲 မြန်မာ မိုနိုပိုလီ",
@@ -53,48 +53,48 @@ function t(key, ...args) {
   return typeof v === "function" ? v(...args) : v;
 }
 
-// ---------- Board (40 tiles with images) ----------
+// ---------- Board (40 tiles) ----------
 const BOARD = [
-  { key: "start", type: "start", price: 0, rent: 0, corner: true, icon: "🏁" },
-  { en: "Yangon", my: "ရန်ကုန်", type: "property", price: 60, rent: 10, group: "#ef4444", img: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=200&q=60" },
-  { en: "Mandalay", my: "မန္တလေး", type: "property", price: 60, rent: 10, group: "#ef4444", img: "https://images.unsplash.com/photo-1548013146-72479768bada?w=200&q=60" },
-  { key: "chance", type: "chance", price: 0, rent: 0, icon: "❓" },
-  { en: "Bago", my: "ပဲခူး", type: "property", price: 80, rent: 15, group: "#f59e0b", img: "https://images.unsplash.com/photo-1600011689032-8b628b8a8747?w=200&q=60" },
-  { en: "Myeik", my: "မြိတ်", type: "property", price: 80, rent: 15, group: "#f59e0b", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=200&q=60" },
-  { en: "Taunggyi", my: "တောင်ကြီး", type: "property", price: 100, rent: 20, group: "#f59e0b", img: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200&q=60" },
-  { key: "jail", type: "jail", price: 0, rent: 0, corner: true, icon: "🚔" },
-  { en: "Myitkyina", my: "မြစ်ကြီးနား", type: "property", price: 100, rent: 20, group: "#3b82f6", img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=200&q=60" },
-  { en: "Hpa-An", my: "ဘားအံ", type: "property", price: 120, rent: 25, group: "#3b82f6", img: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=200&q=60" },
-  { key: "chance", type: "chance", price: 0, rent: 0, icon: "❓" },
-  { en: "Pathein", my: "ပုသိမ်", type: "property", price: 120, rent: 25, group: "#3b82f6", img: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=200&q=60" },
-  { en: "Thanlyin", my: "သန်လျင်", type: "property", price: 140, rent: 30, group: "#22c55e", img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=200&q=60" },
-  { key: "railway", type: "railway", price: 200, rent: 25, group: "#374151", icon: "🚂" },
-  { en: "Mawlamyine", my: "မော်လမြိုင်", type: "property", price: 140, rent: 30, group: "#22c55e", img: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=200&q=60" },
-  { en: "Monywa", my: "မုံရွာ", type: "property", price: 160, rent: 35, group: "#22c55e", img: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=200&q=60" },
-  { key: "free", type: "free", price: 0, rent: 0, corner: true, icon: "🅿️" },
-  { en: "Lashio", my: "လားရှိုး", type: "property", price: 160, rent: 35, group: "#8b5cf6", img: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=200&q=60" },
-  { key: "chance", type: "chance", price: 0, rent: 0, icon: "❓" },
-  { en: "Hinthada", my: "ဟင်္သာတ", type: "property", price: 200, rent: 50, group: "#8b5cf6", img: "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=200&q=60" },
-  { en: "Sittwe", my: "စစ်တွေ", type: "property", price: 200, rent: 50, group: "#8b5cf6", img: "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=200&q=60" },
-  { key: "tax", type: "tax", price: 0, rent: 0, icon: "💸" },
-  { en: "Kyaukpyu", my: "ကျောက်ဖြူ", type: "property", price: 220, rent: 55, group: "#ec4899", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=200&q=60" },
-  { en: "Mawlamyinegyunn", my: "မော်လမြိုင်ကျွန်း", type: "property", price: 220, rent: 55, group: "#ec4899", img: "https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=200&q=60" },
-  { key: "gotojail", type: "gotojail", price: 0, rent: 0, corner: true, icon: "👮" },
-  { en: "Maubin", my: "မအူပင်", type: "property", price: 240, rent: 60, group: "#14b8a6", img: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=200&q=60" },
-  { en: "Myaungmya", my: "မြောင်းမြ", type: "property", price: 240, rent: 60, group: "#14b8a6", img: "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=200&q=60" },
-  { key: "chance", type: "chance", price: 0, rent: 0, icon: "❓" },
-  { en: "Pyay", my: "ပြည်", type: "property", price: 260, rent: 65, group: "#14b8a6", img: "https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?w=200&q=60" },
-  { en: "Bogale", my: "ဘိုကလေး", type: "property", price: 260, rent: 65, group: "#14b8a6", img: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=200&q=60" },
-  { key: "electric", type: "electric", price: 150, rent: 20, group: "#facc15", icon: "⚡" },
-  { key: "water", type: "water", price: 150, rent: 20, group: "#38bdf8", icon: "💧" },
-  { en: "Mrauk U", my: "မြောက်ဦး", type: "property", price: 280, rent: 70, group: "#f97316", img: "https://images.unsplash.com/photo-1548013146-72479768bada?w=200&q=60" },
-  { en: "Kalay", my: "ကလေး", type: "property", price: 280, rent: 70, group: "#f97316", img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=200&q=60" },
-  { key: "chance", type: "chance", price: 0, rent: 0, icon: "❓" },
-  { en: "Dawei", my: "ထားဝယ်", type: "property", price: 300, rent: 75, group: "#f97316", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=200&q=60" },
-  { en: "Myawaddy", my: "မြဝတီ", type: "property", price: 300, rent: 75, group: "#f97316", img: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=200&q=60" },
-  { key: "tax", type: "tax", price: 0, rent: 0, icon: "💸" },
-  { en: "Kengtung", my: "ကျိုင်းတုံ", type: "property", price: 350, rent: 90, group: "#f97316", img: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=200&q=60" },
-  { en: "Loikaw", my: "လွိုင်ကော်", type: "property", price: 400, rent: 100, group: "#f97316", img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=200&q=60" },
+  { key: "start", type: "start", price: 0, rent: 0, corner: true },
+  { en: "Yangon", my: "ရန်ကုန်", type: "property", price: 60, rent: 10, group: "#ef4444" },
+  { en: "Mandalay", my: "မန္တလေး", type: "property", price: 60, rent: 10, group: "#ef4444" },
+  { key: "chance", type: "chance", price: 0, rent: 0 },
+  { en: "Bago", my: "ပဲခူး", type: "property", price: 80, rent: 15, group: "#f59e0b" },
+  { en: "Myeik", my: "မြိတ်", type: "property", price: 80, rent: 15, group: "#f59e0b" },
+  { en: "Taunggyi", my: "တောင်ကြီး", type: "property", price: 100, rent: 20, group: "#f59e0b" },
+  { key: "jail", type: "jail", price: 0, rent: 0, corner: true },
+  { en: "Myitkyina", my: "မြစ်ကြီးနား", type: "property", price: 100, rent: 20, group: "#3b82f6" },
+  { en: "Hpa-An", my: "ဘားအံ", type: "property", price: 120, rent: 25, group: "#3b82f6" },
+  { key: "chance", type: "chance", price: 0, rent: 0 },
+  { en: "Pathein", my: "ပုသိမ်", type: "property", price: 120, rent: 25, group: "#3b82f6" },
+  { en: "Thanlyin", my: "သန်လျင်", type: "property", price: 140, rent: 30, group: "#22c55e" },
+  { key: "railway", type: "railway", price: 200, rent: 25, group: "#374151" },
+  { en: "Mawlamyine", my: "မော်လမြိုင်", type: "property", price: 140, rent: 30, group: "#22c55e" },
+  { en: "Monywa", my: "မုံရွာ", type: "property", price: 160, rent: 35, group: "#22c55e" },
+  { key: "free", type: "free", price: 0, rent: 0, corner: true },
+  { en: "Lashio", my: "လားရှိုး", type: "property", price: 160, rent: 35, group: "#8b5cf6" },
+  { key: "chance", type: "chance", price: 0, rent: 0 },
+  { en: "Hinthada", my: "ဟင်္သာတ", type: "property", price: 200, rent: 50, group: "#8b5cf6" },
+  { en: "Sittwe", my: "စစ်တွေ", type: "property", price: 200, rent: 50, group: "#8b5cf6" },
+  { key: "tax", type: "tax", price: 0, rent: 0 },
+  { en: "Kyaukpyu", my: "ကျောက်ဖြူ", type: "property", price: 220, rent: 55, group: "#ec4899" },
+  { en: "Mawlamyinegyunn", my: "မော်လမြိုင်ကျွန်း", type: "property", price: 220, rent: 55, group: "#ec4899" },
+  { key: "gotojail", type: "gotojail", price: 0, rent: 0, corner: true },
+  { en: "Maubin", my: "မအူပင်", type: "property", price: 240, rent: 60, group: "#14b8a6" },
+  { en: "Myaungmya", my: "မြောင်းမြ", type: "property", price: 240, rent: 60, group: "#14b8a6" },
+  { key: "chance", type: "chance", price: 0, rent: 0 },
+  { en: "Pyay", my: "ပြည်", type: "property", price: 260, rent: 65, group: "#14b8a6" },
+  { en: "Bogale", my: "ဘိုကလေး", type: "property", price: 260, rent: 65, group: "#14b8a6" },
+  { key: "electric", type: "electric", price: 150, rent: 20, group: "#facc15" },
+  { key: "water", type: "water", price: 150, rent: 20, group: "#38bdf8" },
+  { en: "Mrauk U", my: "မြောက်ဦး", type: "property", price: 280, rent: 70, group: "#f97316" },
+  { en: "Kalay", my: "ကလေး", type: "property", price: 280, rent: 70, group: "#f97316" },
+  { key: "chance", type: "chance", price: 0, rent: 0 },
+  { en: "Dawei", my: "ထားဝယ်", type: "property", price: 300, rent: 75, group: "#f97316" },
+  { en: "Myawaddy", my: "မြဝတီ", type: "property", price: 300, rent: 75, group: "#f97316" },
+  { key: "tax", type: "tax", price: 0, rent: 0 },
+  { en: "Kengtung", my: "ကျိုင်းတုံ", type: "property", price: 350, rent: 90, group: "#f97316" },
+  { en: "Loikaw", my: "လွိုင်ကော်", type: "property", price: 400, rent: 100, group: "#f97316" },
 ];
 
 const COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b"];
@@ -137,25 +137,12 @@ function renderBoard() {
     div.style.gridColumn = pos.col;
     div.style.gridRow = pos.row;
 
-    if (tile.img) {
-      div.style.backgroundImage = `url("${tile.img}")`;
-    } else if (tile.group) {
-      div.style.backgroundColor = tile.group;
-    }
-
     const ownerId = state.owners[i];
     if (ownerId !== undefined) {
       const dot = document.createElement("div");
       dot.className = "owner-dot";
       dot.style.background = state.players[ownerId].color;
       div.appendChild(dot);
-    }
-
-    if (tile.icon) {
-      const iconEl = document.createElement("div");
-      iconEl.style.fontSize = "0.9rem";
-      iconEl.textContent = tile.icon;
-      div.appendChild(iconEl);
     }
 
     const nameEl = document.createElement("div");
@@ -179,6 +166,7 @@ function renderBoard() {
 }
 
 function getGridPos(i) {
+  // 40 tiles around 11x11 perimeter
   if (i <= 10) return { col: 11 - i, row: 11 };
   if (i <= 19) return { col: 1, row: 11 - (i - 10) };
   if (i <= 29) return { col: 1 + (i - 19), row: 1 };
@@ -355,4 +343,16 @@ function resetGame() {
 document.getElementById("rollBtn").addEventListener("click", rollDice);
 document.getElementById("buyBtn").addEventListener("click", buyProperty);
 document.getElementById("endTurnBtn").addEventListener("click", endTurn);
-document.getElementById("resetBtn
+document.getElementById("resetBtn").addEventListener("click", resetGame);
+
+document.getElementById("langBtn").addEventListener("click", () => {
+  lang = lang === "my" ? "en" : "my";
+  document.getElementById("langBtn").textContent = lang === "my" ? "English" : "မြန်မာ";
+  refreshTexts();
+  renderAll();
+  updateStatus(state.gameOver
+    ? t("bankrupt", state.players[state.currentPlayer].id + 1)
+    : t("turnOf", state.currentPlayer + 1));
+});
+
+resetGame();
