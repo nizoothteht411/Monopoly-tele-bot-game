@@ -6,8 +6,8 @@ const I18N = {
   en: {
     title: "🇲🇲 Myanmar Monopoly",
     roll: "Roll Dice", buy: "Buy", endTurn: "End Turn", reset: "New Game",
-    you: "Player", turn: "Turn", money: "Money", pos: "Position",
-    start: "Start", jail: "Jail", free: "Free Parking", chance: "Chance", tax: "Tax",
+    start: "Start", jail: "Jail", free: "Free Parking", gotojail: "Go to Jail",
+    chance: "Chance", tax: "Tax", railway: "Railway", electric: "Electric", water: "Water",
     rolled: (n, d, t) => `Player ${n} rolled ${d} → ${t}`,
     passGo: (n, b) => `Player ${n} passed Start, +$${b}`,
     canBuy: (t, p) => `${t} is unowned — buy for $${p}`,
@@ -19,13 +19,16 @@ const I18N = {
     newGame: "New game started!",
     turnOf: (n) => `Player ${n}'s turn`,
     notEnough: "Not enough money",
+    jailMsg: (n) => `Player ${n} is in jail (skip 1 turn)`,
     pname: (i) => `Player ${i + 1}`,
+    centerTitle: "မြန်မာ မိုနိုပိုလီ",
+    centerSub: "Myanmar Monopoly",
   },
   my: {
     title: "🇲🇲 မြန်မာ မိုနိုပိုလီ",
     roll: "အန်စာတံ", buy: "ဝယ်မည်", endTurn: "အလှည့်ပြီး", reset: "ဂိမ်းအသစ်",
-    you: "ကစားသမား", turn: "အလှည့်", money: "ငွေ", pos: "နေရာ",
-    start: "စတင်", jail: "ထောင်�", free: "အခမဲ့ရပ်နား", chance: "အခွင့်အရေး", tax: "အခွန်",
+    start: "စတင်", jail: "ထောင်", free: "အခမဲ့ရပ်နား", gotojail: "ထောင်ကျ",
+    chance: "အခွင့်အရေး", tax: "အခွန်", railway: "ရထားလမ်း", electric: "လျှပ်စစ်", water: "ရေ",
     rolled: (n, d, t) => `ကစားသမား ${n} အန်စာ ${d} ကျ၍ ${t} သို့ရောက်`,
     passGo: (n, b) => `ကစားသမား ${n} စတင်ကိုကျော်၍ $${b} ရ`,
     canBuy: (t, p) => `${t} မပိုင်ရှင်ရှိ — $${p} ဖြင့်ဝယ်နိုင်`,
@@ -37,38 +40,61 @@ const I18N = {
     newGame: "ဂိမ်းအသစ် စတင်ပြီး!",
     turnOf: (n) => `ကစားသမား ${n} အလှည့်`,
     notEnough: "ငွေမလုံလောက်",
+    jailMsg: (n) => `ကစားသမား ${n} ထောင်ကျ (၁ ကြိမ်ကျော်)`,
     pname: (i) => `ကစားသမား ${i + 1}`,
+    centerTitle: "မြန်မာ မိုနိုပိုလီ",
+    centerSub: "Myanmar Monopoly",
   }
 };
 
-let lang = "my"; // default Burmese
+let lang = "my";
 function t(key, ...args) {
   const v = I18N[lang][key];
   return typeof v === "function" ? v(...args) : v;
 }
 
-// ---------- Myanmar-themed board (20 tiles) ----------
+// ---------- Board (40 tiles) ----------
 const BOARD = [
-  { key: "start",   type: "start",    price: 0,   rent: 0 },
-  { en: "Yangon",   my: "ရန်ကုန်",    type: "property", price: 60,  rent: 10 },
-  { en: "Mandalay", my: "မန္တလေး",   type: "property", price: 60,  rent: 10 },
-  { key: "chance",  type: "chance",   price: 0,   rent: 0 },
-  { en: "Naypyidaw",my: "နေပြည်တော်", type: "property", price: 80,  rent: 15 },
-  { en: "Bagan",    my: "ပုဂံ",       type: "property", price: 80,  rent: 15 },
-  { key: "jail",    type: "jail",     price: 0,   rent: 0 },
-  { en: "Inle",     my: "အင်းလေး",   type: "property", price: 100, rent: 20 },
-  { en: "Taunggyi", my: "တောင်ကြီး", type: "property", price: 100, rent: 20 },
-  { key: "chance",  type: "chance",   price: 0,   rent: 0 },
-  { en: "Pathein",  my: "ပုသိမ်",     type: "property", price: 120, rent: 25 },
-  { en: "Mawlamyine",my:"မော်လမြိုင်",type: "property", price: 120, rent: 25 },
-  { key: "free",    type: "free",     price: 0,   rent: 0 },
-  { en: "Pyin Oo Lwin", my: "ပြင်ဦးလွင်", type: "property", price: 140, rent: 30 },
-  { en: "Hpa-An",   my: "ဘားအံ",     type: "property", price: 140, rent: 30 },
-  { key: "chance",  type: "chance",   price: 0,   rent: 0 },
-  { en: "Meiktila", my: "မိတ္ထီလာ",  type: "property", price: 160, rent: 35 },
-  { en: "Sittwe",   my: "စစ်တွေ",    type: "property", price: 160, rent: 35 },
-  { key: "tax",     type: "tax",      price: 0,   rent: 0 },
-  { en: "Myitkyina",my: "မြစ်ကြီးနား", type: "property", price: 200, rent: 50 },
+  { key: "start", type: "start", price: 0, rent: 0, corner: true },
+  { en: "Yangon", my: "ရန်ကုန်", type: "property", price: 60, rent: 10, group: "#ef4444" },
+  { en: "Mandalay", my: "မန္တလေး", type: "property", price: 60, rent: 10, group: "#ef4444" },
+  { key: "chance", type: "chance", price: 0, rent: 0 },
+  { en: "Bago", my: "ပဲခူး", type: "property", price: 80, rent: 15, group: "#f59e0b" },
+  { en: "Myeik", my: "မြိတ်", type: "property", price: 80, rent: 15, group: "#f59e0b" },
+  { en: "Taunggyi", my: "တောင်ကြီး", type: "property", price: 100, rent: 20, group: "#f59e0b" },
+  { key: "jail", type: "jail", price: 0, rent: 0, corner: true },
+  { en: "Myitkyina", my: "မြစ်ကြီးနား", type: "property", price: 100, rent: 20, group: "#3b82f6" },
+  { en: "Hpa-An", my: "ဘားအံ", type: "property", price: 120, rent: 25, group: "#3b82f6" },
+  { key: "chance", type: "chance", price: 0, rent: 0 },
+  { en: "Pathein", my: "ပုသိမ်", type: "property", price: 120, rent: 25, group: "#3b82f6" },
+  { en: "Thanlyin", my: "သန်လျင်", type: "property", price: 140, rent: 30, group: "#22c55e" },
+  { key: "railway", type: "railway", price: 200, rent: 25, group: "#374151" },
+  { en: "Mawlamyine", my: "မော်လမြိုင်", type: "property", price: 140, rent: 30, group: "#22c55e" },
+  { en: "Monywa", my: "မုံရွာ", type: "property", price: 160, rent: 35, group: "#22c55e" },
+  { key: "free", type: "free", price: 0, rent: 0, corner: true },
+  { en: "Lashio", my: "လားရှိုး", type: "property", price: 160, rent: 35, group: "#8b5cf6" },
+  { key: "chance", type: "chance", price: 0, rent: 0 },
+  { en: "Hinthada", my: "ဟင်္သာတ", type: "property", price: 200, rent: 50, group: "#8b5cf6" },
+  { en: "Sittwe", my: "စစ်တွေ", type: "property", price: 200, rent: 50, group: "#8b5cf6" },
+  { key: "tax", type: "tax", price: 0, rent: 0 },
+  { en: "Kyaukpyu", my: "ကျောက်ဖြူ", type: "property", price: 220, rent: 55, group: "#ec4899" },
+  { en: "Mawlamyinegyunn", my: "မော်လမြိုင်ကျွန်း", type: "property", price: 220, rent: 55, group: "#ec4899" },
+  { key: "gotojail", type: "gotojail", price: 0, rent: 0, corner: true },
+  { en: "Maubin", my: "မအူပင်", type: "property", price: 240, rent: 60, group: "#14b8a6" },
+  { en: "Myaungmya", my: "မြောင်းမြ", type: "property", price: 240, rent: 60, group: "#14b8a6" },
+  { key: "chance", type: "chance", price: 0, rent: 0 },
+  { en: "Pyay", my: "ပြည်", type: "property", price: 260, rent: 65, group: "#14b8a6" },
+  { en: "Bogale", my: "ဘိုကလေး", type: "property", price: 260, rent: 65, group: "#14b8a6" },
+  { key: "electric", type: "electric", price: 150, rent: 20, group: "#facc15" },
+  { key: "water", type: "water", price: 150, rent: 20, group: "#38bdf8" },
+  { en: "Mrauk U", my: "မြောက်ဦး", type: "property", price: 280, rent: 70, group: "#f97316" },
+  { en: "Kalay", my: "ကလေး", type: "property", price: 280, rent: 70, group: "#f97316" },
+  { key: "chance", type: "chance", price: 0, rent: 0 },
+  { en: "Dawei", my: "ထားဝယ်", type: "property", price: 300, rent: 75, group: "#f97316" },
+  { en: "Myawaddy", my: "မြဝတီ", type: "property", price: 300, rent: 75, group: "#f97316" },
+  { key: "tax", type: "tax", price: 0, rent: 0 },
+  { en: "Kengtung", my: "ကျိုင်းတုံ", type: "property", price: 350, rent: 90, group: "#f97316" },
+  { en: "Loikaw", my: "လွိုင်ကော်", type: "property", price: 400, rent: 100, group: "#f97316" },
 ];
 
 const COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b"];
@@ -85,9 +111,7 @@ function tileName(tile) {
 function createState(playerCount = 2) {
   const players = [];
   for (let i = 0; i < playerCount; i++) {
-    players.push({
-      id: i, money: START_MONEY, position: 0, color: COLORS[i],
-    });
+    players.push({ id: i, money: START_MONEY, position: 0, color: COLORS[i], inJail: false });
   }
   return { players, currentPlayer: 0, owners: {}, rolled: false, gameOver: false };
 }
@@ -96,11 +120,22 @@ function createState(playerCount = 2) {
 function renderBoard() {
   const boardEl = document.getElementById("board");
   boardEl.innerHTML = "";
+
+  const center = document.createElement("div");
+  center.className = "center-board";
+  center.innerHTML = `<h2>${t("centerTitle")}</h2><p>${t("centerSub")}</p>`;
+  boardEl.appendChild(center);
+
   BOARD.forEach((tile, i) => {
     const div = document.createElement("div");
     div.className = "tile";
+    if (tile.corner) div.classList.add("corner");
     if (state.owners[i] !== undefined) div.classList.add("owned");
     if (state.players[state.currentPlayer]?.position === i) div.classList.add("current");
+
+    const pos = getGridPos(i);
+    div.style.gridColumn = pos.col;
+    div.style.gridRow = pos.row;
 
     const ownerId = state.owners[i];
     if (ownerId !== undefined) {
@@ -115,14 +150,27 @@ function renderBoard() {
     nameEl.textContent = tileName(tile);
     div.appendChild(nameEl);
 
-    if (tile.type === "property") {
+    if (tile.price > 0) {
       const priceEl = document.createElement("div");
       priceEl.className = "price";
       priceEl.textContent = `$${tile.price}`;
       div.appendChild(priceEl);
     }
+
+    if (tile.group) {
+      div.style.borderTop = `3px solid ${tile.group}`;
+    }
+
     boardEl.appendChild(div);
   });
+}
+
+function getGridPos(i) {
+  // 40 tiles around 11x11 perimeter
+  if (i <= 10) return { col: 11 - i, row: 11 };
+  if (i <= 19) return { col: 1, row: 11 - (i - 10) };
+  if (i <= 29) return { col: 1 + (i - 19), row: 1 };
+  return { col: 11, row: 1 + (i - 29) };
 }
 
 function renderPlayers() {
@@ -134,7 +182,7 @@ function renderPlayers() {
     card.innerHTML = `
       <div style="color:${p.color};font-weight:700">${t("pname", i)}</div>
       <div class="money">$${p.money}</div>
-      <div style="font-size:0.65rem;color:#aaa">${t("pos")}: ${tileName(BOARD[p.position])}</div>
+      <div style="font-size:0.6rem;color:#aaa">${tileName(BOARD[p.position])}</div>
     `;
     el.appendChild(card);
   });
@@ -154,18 +202,29 @@ function log(msg) {
 // ---------- Actions ----------
 function rollDice() {
   if (state.gameOver || state.rolled) return;
-  const d = Math.floor(Math.random() * 6) + 1;
-  state.rolled = true;
   const p = state.players[state.currentPlayer];
+  if (p.inJail) {
+    p.inJail = false;
+    state.rolled = true;
+    log(t("jailMsg", p.id + 1));
+    renderAll();
+    updateButtons();
+    return;
+  }
+
+  const d1 = Math.floor(Math.random() * 6) + 1;
+  const d2 = Math.floor(Math.random() * 6) + 1;
+  const d = d1 + d2;
+  state.rolled = true;
   const oldPos = p.position;
   p.position = (p.position + d) % BOARD.length;
 
   if (p.position < oldPos) {
     p.money += PASS_GO_BONUS;
-    log(t("passGo", state.currentPlayer + 1, PASS_GO_BONUS));
+    log(t("passGo", p.id + 1, PASS_GO_BONUS));
   }
 
-  log(t("rolled", state.currentPlayer + 1, d, tileName(BOARD[p.position])));
+  log(t("rolled", p.id + 1, d, tileName(BOARD[p.position])));
   handleLanding(p);
   renderAll();
   updateButtons();
@@ -174,7 +233,7 @@ function rollDice() {
 function handleLanding(p) {
   const tile = BOARD[p.position];
 
-  if (tile.type === "property") {
+  if (tile.type === "property" || tile.type === "railway" || tile.type === "electric" || tile.type === "water") {
     const owner = state.owners[p.position];
     if (owner === undefined) {
       updateStatus(t("canBuy", tileName(tile), tile.price));
@@ -194,6 +253,10 @@ function handleLanding(p) {
     const bonus = Math.floor(Math.random() * 100) + 20;
     p.money += bonus;
     log(t("chanceBonus", p.id + 1, bonus));
+  } else if (tile.type === "gotojail") {
+    p.position = 7;
+    p.inJail = true;
+    log(t("jailMsg", p.id + 1));
   }
 }
 
@@ -211,7 +274,8 @@ function buyProperty() {
   const p = state.players[state.currentPlayer];
   const pos = p.position;
   const tile = BOARD[pos];
-  if (tile.type !== "property" || state.owners[pos] !== undefined) return;
+  const buyable = ["property", "railway", "electric", "water"];
+  if (!buyable.includes(tile.type) || state.owners[pos] !== undefined) return;
   if (p.money < tile.price) { log(t("notEnough")); return; }
 
   p.money -= tile.price;
@@ -244,8 +308,9 @@ function updateButtons() {
 
   const p = state.players[state.currentPlayer];
   const tile = BOARD[p.position];
+  const buyable = ["property", "railway", "electric", "water"];
   const canBuy = state.rolled
-    && tile.type === "property"
+    && buyable.includes(tile.type)
     && state.owners[p.position] === undefined
     && p.money >= tile.price;
   buyBtn.disabled = !canBuy;
