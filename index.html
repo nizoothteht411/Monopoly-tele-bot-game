@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Myanmar Monopoly</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1 id="title">🇲🇲 မြန်မာ မိုနိုပိုလီ</h1>
+      <div id="status">—</div>
+      <button id="langBtn" class="lang-btn">မြန်မာ / EN</button>
+    </header>
+
+    <div id="board"></div>
+    <div id="players"></div>
+
+    <div id="controls">
+      <button id="rollBtn">🎲</button>
+      <button id="buyBtn">💰</button>
+      <button id="endTurnBtn">➡️</button>
+      <button id="resetBtn">🔄</button>
+    </div>
+
+    <div id="log"></div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
